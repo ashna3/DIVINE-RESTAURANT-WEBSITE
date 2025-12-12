@@ -1,0 +1,411 @@
+/* ================= GLOBAL RESET & VARIABLES ================= */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root{
+  --bg-100: #0e0e0e;
+  --muted: #cfd6db;
+  --accent: #ffcf66;
+  --card: rgba(255,255,255,0.04);
+  --glass: rgba(255,255,255,0.03);
+
+  --video-z: 0;
+  --overlay-z: 1;
+  --ui-z: 2;
+  --nav-z: 3;
+}
+
+html, body {
+  height: 100%;
+  background: transparent;
+  color: #fff;
+  font-family: "Inter", system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ================= LOADING HIDING LOGIC ================= */
+body.is-loading .background-video,
+body.is-loading .bg-overlay,
+body.is-loading #video-fallback {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+body.is-loading .navbar,
+body.is-loading .home-section,
+body.is-loading .image-floating-container,
+body.is-loading .footer {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* ================= LOADER (new clean version) ================= */
+#loader {
+  position: fixed;
+  inset: 0;
+  background: #000 !important;   /* pure black */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 18px;
+  z-index: 9999 !important;
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Firefly field (food sprites fly everywhere behind text) */
+#loader-firefly-field {
+  position: absolute;
+  inset: 0;
+  z-index: 9998; /* behind text */
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* Loader text centered and elegant */
+.loader-text {
+  z-index: 9999;
+  position: relative;
+  color: var(--accent);
+  font-family: "Italianno", cursive;
+  font-size: 42px;
+  text-align: center;
+  margin: 0 20px;
+}
+
+/* REMOVE static icon row */
+.floating-food,
+.float-item {
+  display: none !important;
+}
+
+/* ================= FIRELY SPRITES ================= */
+.loader-firefly {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  opacity: 0;
+  transform-origin: center;
+  border-radius: 50%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 6px 12px rgba(0,0,0,0.6));
+  mix-blend-mode: screen;
+}
+
+.loader-firefly.small { width: 12px; height: 12px; }
+.loader-firefly.medium { width: 18px; height: 18px; }
+.loader-firefly.large { width: 26px; height: 26px; }
+
+/* Glow layer */
+.loader-firefly::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,230,180,0.16), rgba(255,210,120,0.02));
+  pointer-events: none;
+}
+
+/* ================= VIDEO BACKGROUND ================= */
+.background-video {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: var(--video-z);
+  pointer-events: none;
+  filter: brightness(0.98) contrast(0.96) saturate(1.02);
+  animation: bgZoomPan 22s ease-in-out infinite;
+  opacity: 1;
+}
+
+@keyframes bgZoomPan {
+  0% { transform: scale(1) translate(0,0); }
+  25% { transform: scale(1.03) translate(-1%,-1%); }
+  50% { transform: scale(1.06) translate(-2%,1%); }
+  75% { transform: scale(1.03) translate(1%,-1%); }
+  100% { transform: scale(1) translate(0,0); }
+}
+
+/* ================= OVERLAY ================= */
+.bg-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--overlay-z);
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, rgba(0,0,0,0.06), rgba(0,0,0,0.45)),
+    linear-gradient(180deg, rgba(0,0,0,0.18), rgba(10,6,8,0.36));
+}
+
+/* ================= NAVBAR ================= */
+.navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  padding: 18px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: var(--nav-z);
+  background: rgba(0,0,0,0.25);
+  backdrop-filter: blur(8px);
+}
+
+.navbar .logo {
+  font-family: "Italianno", cursive;
+  font-size: 34px;
+  letter-spacing: 2px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 25px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  align-items: center;
+}
+
+.nav-links a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 18px;
+  font-family: "Radley", serif;
+  transition: 0.25s;
+}
+
+.nav-links a:hover,
+.nav-links .active {
+  color: var(--accent);
+}
+
+/* ================= MAIN CONTENT ================= */
+.home-section {
+  position: relative;
+  z-index: var(--ui-z);
+  padding-top: 140px;
+  text-align: center;
+}
+
+.title {
+  font-family: "Italianno", cursive;
+  font-size: clamp(40px, 6vw, 72px);
+  text-shadow: 0 12px 26px rgba(0,0,0,0.6);
+}
+
+.subtitle {
+  color: #e6eef6;
+  margin-top: 6px;
+  font-family: "Radley", serif;
+}
+
+/* ================= CONTACT FORM ================= */
+.card {
+  background: rgba(255,255,255,0.02);
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.04);
+  padding: 20px;
+  box-shadow: 0 14px 40px rgba(1,6,12,0.6);
+  max-width: 720px;
+  margin: 20px auto;
+}
+
+input[type="text"],
+input[type="email"],
+textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.06);
+  background: rgba(255,255,255,0.02);
+  color: #f3f7fb;
+  font-size: 15px;
+  outline: none;
+  transition: box-shadow .18s ease, transform .12s ease;
+}
+
+input:focus,
+textarea:focus {
+  box-shadow: 0 8px 30px rgba(0,0,0,0.45), 0 0 0 4px rgba(255,206,122,0.06);
+  border-color: rgba(255,206,122,0.22);
+}
+
+/* Button — gold outline, clean */
+/* ================= WHITE OUTLINE BUTTON (CONTACT PAGE) ================= */
+.button-cta {
+  display: inline-block;
+  padding: 10px 22px;
+  border-radius: 10px;
+
+  border: 2px solid #fff;    /* white border */
+  background: transparent;
+
+  color: #fff;               /* white text */
+  font-family: "Radley", serif;
+  font-size: 16px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: all 0.25s ease;
+  user-select: none;
+}
+
+.button-cta:hover {
+  background: rgba(255,255,255,0.12);
+  transform: translateY(-3px);
+}
+
+.button-cta:active {
+  transform: translateY(-1px);
+  background: rgba(255,255,255,0.18);
+}
+
+
+/* ================= PILL BUTTON (ABOUT PAGE) ================= */
+.pill {
+  display: inline-block;
+  padding: 10px 22px;
+  border-radius: 10px;
+
+  background: transparent;
+  border: 2px solid #fff;   /* white border */
+  color: #fff;              /* white text */
+  
+  font-family: "Radley", serif;
+  font-size: 16px;
+  font-weight: 600;
+
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.25s ease;
+}
+
+.pill:hover {
+  background: rgba(255,255,255,0.12);
+  transform: translateY(-3px);
+}
+
+.pill:active {
+  transform: translateY(-1px);
+  background: rgba(255,255,255,0.2);
+}
+
+
+.form-msg { color: var(--muted); margin-left: 12px; }
+.form-msg.success { color: #c5f1d0; }
+
+/* ================= GALLERY ================= */
+.image-floating-container {
+  margin-top: 36px;
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  flex-wrap: wrap;
+  z-index: var(--ui-z);
+}
+
+.float-photo {
+  width: 220px;
+  height: 150px;
+  border-radius: 14px;
+  object-fit: cover;
+  transition: .35s ease;
+  box-shadow: 0 8px 28px rgba(2,6,10,0.55);
+}
+
+.float-photo:hover {
+  transform: translateY(-10px) scale(1.06);
+}
+
+/* ================= RESPONSIVE ================= */
+@media(max-width:900px) {
+  .float-photo { width: 44vw; height: 28vw; }
+  .title { font-size: clamp(28px, 9vw, 44px); }
+}
+
+/* utility classes */
+.center { display:flex; align-items:center; justify-content:center; }
+.muted { color: var(--muted); }
+.hidden { display:none; }
+
+/* ================= FOOTER ================= */
+/* ================= Footer: hidden until user scrolls to bottom ================= */
+
+/* ------------------ Sticky footer hidden until bottom reached (robust) ------------------ */
+:root {
+  --footer-height: 84px;
+}
+
+/* Base footer - offscreen initially */
+.footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--footer-height);
+  z-index: calc(var(--nav-z) + 5);
+  background: linear-gradient(180deg, rgba(6,12,18,0.65), rgba(6,12,18,0.48));
+  backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  box-sizing: border-box;
+  color: #eee;
+
+  /* offscreen */
+  transform: translateY(calc(100% + 8px));
+  transition: transform 360ms cubic-bezier(.2,.9,.25,1), opacity 260ms ease;
+  pointer-events: none;
+  opacity: 0.98;
+}
+
+/* visible state */
+.footer.footer-visible {
+  transform: translateY(0) !important;
+  pointer-events: auto;
+}
+
+/* inner alignment */
+.footer .inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 40px;
+  margin: 0 auto;
+}
+
+/* left / right */
+.footer .left,
+.footer .right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #eee;
+  font-size: 15px;
+}
+.footer .right { margin-left: auto; justify-content:flex-end; }
+
+/* responsive */
+@media (max-width: 720px) {
+  :root { --footer-height: 120px; }
+  .footer { height: var(--footer-height); }
+  .footer .inner { flex-direction: column; align-items:center; padding: 14px; text-align:center; }
+  .footer .right { margin-left:0; }
+}
+
+/* ensure page content doesn't get clipped by footer */
+main, .home-section, .content, .page {
+  padding-bottom: calc(var(--footer-height) + 24px);
+}
+
+/* ensure the footer is above the video and not hidden by other elements */
+.footer { box-shadow: 0 -6px 24px rgba(0,0,0,0.45); }
+
